@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A research study on using March Google Search performance signals to flag content pages for manual review based on observed April ranking changes.">
+<title>Can Search Performance Signals Flag Content Opportunities? | FlyRank ML Capstone</title>
+
+<style>
+:root {
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --text: #172033;
+    --muted: #64748b;
+    --accent: #3157d5;
+    --accent-light: #eaf0ff;
+    --border: #e5eaf2;
+    --green: #16845b;
+    --orange: #bd741b;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.7;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.container { max-width: 1050px; margin: auto; padding: 0 24px; }
+header {
+    background: #111c35;
+    color: white;
+    padding: 72px 0 64px;
+}
+.eyebrow {
+    color: #a9bcff;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+h1 {
+    max-width: 850px;
+    font-size: clamp(2.2rem, 5vw, 3.7rem);
+    line-height: 1.12;
+    letter-spacing: -1.5px;
+    margin: 18px 0;
+}
+.subtitle {
+    max-width: 760px;
+    color: #c4cee2;
+    font-size: 1.12rem;
+}
+.meta { color: #aab7ce; font-size: 0.9rem; margin-top: 28px; }
+nav {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.nav-inner {
+    display: flex;
+    gap: 22px;
+    overflow-x: auto;
+    padding: 13px 0;
+    white-space: nowrap;
+    font-size: 0.86rem;
+}
+nav a { color: var(--muted); font-weight: 600; }
+main { padding: 42px 0 80px; }
+section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 34px;
+    margin-bottom: 24px;
+    scroll-margin-top: 75px;
+}
+h2 {
+    font-size: 1.65rem;
+    letter-spacing: -0.5px;
+    margin: 0 0 20px;
+}
+h3 { font-size: 1.12rem; margin: 25px 0 8px; }
+p { margin: 12px 0; }
+.lead { font-size: 1.08rem; color: #344158; }
+.abstract {
+    border-left: 4px solid var(--accent);
+    background: #f3f6ff;
+    padding: 20px 24px;
+    border-radius: 0 10px 10px 0;
+}
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin: 24px 0;
+}
+.card {
+    background: #f7f9fd;
+    border: 1px solid var(--border);
+    padding: 18px;
+    border-radius: 11px;
+}
+.card strong {
+    display: block;
+    font-size: 1.65rem;
+    letter-spacing: -0.7px;
+}
+.card span { color: var(--muted); font-size: 0.84rem; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 0.94rem;
+}
+th, td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+th { background: #f3f6fb; font-weight: 700; }
+.highlight { color: var(--accent); font-weight: 700; }
+.callout {
+    padding: 17px 20px;
+    border-radius: 10px;
+    background: var(--accent-light);
+    margin: 20px 0;
+}
+.warning {
+    background: #fff7e9;
+    border-left: 4px solid var(--orange);
+}
+figure { margin: 25px 0; }
+figure img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); }
+figcaption { color: var(--muted); font-size: 0.88rem; margin-top: 10px; }
+ul, ol { padding-left: 23px; }
+li { margin: 8px 0; }
+code {
+    background: #f0f2f7;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+footer {
+    background: #111c35;
+    color: #c4cee2;
+    padding: 35px 0;
+    font-size: 0.9rem;
+}
+footer a { color: #b9caff; }
+.small { color: var(--muted); font-size: 0.88rem; }
+@media(max-width: 650px) {
+    section { padding: 23px 19px; }
+    header { padding: 52px 0 45px; }
+    .nav-inner { gap: 16px; }
+    table { font-size: 0.82rem; }
+    th, td { padding: 9px 7px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="container">
+    <div class="eyebrow">FlyRank ML Internship · Research Capstone</div>
+    <h1>Can Search Performance Signals Help Flag Content Opportunities?</h1>
+    <p class="subtitle">
+        An evaluation of March 2026 Google Search performance signals
+        and their relationship with observed average-position changes in April 2026.
+    </p>
+    <div class="meta">
+        Author: Mahammad Maga &nbsp;·&nbsp;
+        Lane: Refresh / Content Opportunity Scoring &nbsp;·&nbsp;
+        December 2026
+    </div>
+</div>
+</header>
+
+<nav>
+<div class="container nav-inner">
+    <a href="#abstract">Abstract</a>
+    <a href="#introduction">Introduction</a>
+    <a href="#data">Data</a>
+    <a href="#methodology">Methodology</a>
+    <a href="#results">Results</a>
+    <a href="#limitations">Limitations</a>
+    <a href="#recommendations">Recommendations</a>
+    <a href="#reproducibility">Reproducibility</a>
+    <a href="#acknowledgments">Data credit</a>
+</div>
+</nav>
+
+<main class="container">
+
+<section id="abstract">
+<h2>Abstract</h2>
+<div class="abstract">
+<p>
+This study asks whether March Google Search performance signals can help identify
+content pages that subsequently show improved average search positions in April.
+It uses anonymized, aggregated March and April 2026 performance data from the
+FlyRank ML Internship warehouse, covering 46 clients and 157,191 eligible
+client-content pairs after filtering.
+A Logistic Regression classifier using March impressions, clicks, and average
+position was evaluated against a transparent rule-based baseline with a
+client-grouped train-test split.
+On the 21,020-observation test set, Logistic Regression achieved 0.7828 accuracy
+and 0.4222 precision, while the rule-based baseline achieved higher recall
+(0.4921) and F1-score (0.3611); the test set's majority-class accuracy was 0.8023.
+The resulting analysis is intended as directional decision support for human
+review and content prioritization, not as a causal explanation or a prediction
+of Google's ranking algorithm.
+</p>
+</div>
+</section>
+
+<section id="introduction">
+<h2>1. Introduction / Problem</h2>
+<p class="lead">
+A content editor may have hundreds or thousands of pages to review, but limited
+time to decide which pages deserve attention first.
+</p>
+<p>
+The practical question is whether existing search performance signals can help
+organize that review queue. Pages with meaningful impressions, clicks, or
+weaker average positions may deserve investigation, but these signals do not
+automatically establish that a page needs refreshing.
+</p>
+<p>
+This project explores a classification-based approach to flagging content
+opportunities. The unit of analysis is a client-content pair aggregated over
+monthly reporting windows. The output is an analytical signal that can help a
+human reviewer prioritize investigation.
+</p>
+<div class="callout">
+<strong>Decision supported:</strong> Which content pages should an editor inspect
+first, using historical search performance as one input?
+<br><br>
+<strong>Cost of a wrong call:</strong> A false positive can waste editorial time
+on a page that does not need attention. A false negative can leave a potentially
+useful opportunity undiscovered.
+</div>
+<p>
+Machine learning is useful here as a way to combine several performance
+signals into a consistent scoring approach. It must still be compared with
+simple rules and interpreted within the limits of the available observations.
+</p>
+</section>
+
+<section id="data">
+<h2>2. Data</h2>
+<p>
+The analysis uses the FlyRank internship warehouse hosted on Hugging Face:
+<code>FlyRank/internship-warehouse</code>. The selected source was the
+<code>fact_content_daily_performance</code> table.
+</p>
+
+<div class="cards">
+    <div class="card"><strong>9.84M</strong><span>March daily records</span></div>
+    <div class="card"><strong>10.42M</strong><span>April daily records</span></div>
+    <div class="card"><strong>46</strong><span>Clients in the cleaned model dataset</span></div>
+    <div class="card"><strong>157,191</strong><span>Eligible client-content pairs</span></div>
+</div>
+
+<h3>Reporting windows</h3>
+<ul>
+    <li><strong>March 2026:</strong> March 1–31, 2026.</li>
+    <li><strong>April 2026:</strong> April 1–30, 2026.</li>
+</ul>
+
+<p>
+The warehouse contained 9,841,378 March records, of which 3,611,061 had
+Google Search Console data available. April contained 10,424,730 records,
+of which 3,901,060 had Google Search Console data available.
+</p>
+
+<h3>Aggregation and eligibility</h3>
+<p>
+March records were aggregated by client and content identifiers. Average
+impressions and average position were calculated across the March reporting
+window, while clicks were summed. April average position was aggregated
+for the same client-content pairs. The two monthly aggregates were joined
+using their pseudonymous identifiers.
+</p>
+<p>
+The initial joined dataset contained 158,549 pairs. A total of 1,358 pairs
+whose monthly average position was zero in either month were excluded,
+leaving 157,191 eligible observations. This filter avoids defining a
+position-improvement label from a zero monthly average.
+</p>
+
+<h3>Data quality and zero-position sensitivity</h3>
+<p>
+The monthly aggregates had no missing values or duplicate client-content
+pairs. However, the warehouse also contained daily zero average-position
+values alongside non-zero impressions and clicks. Their exact semantics
+could not be established from the available data, so they were not
+automatically treated as missing or invalid.
+</p>
+<p>
+The primary analysis retained warehouse-provided daily values when
+calculating monthly averages, excluding only pairs with a zero monthly
+average in either month. A sensitivity variant recalculated monthly
+averages using only positive daily average-position values.
+</p>
+<table>
+<tr><th>Data quality check</th><th>Result</th></tr>
+<tr><td>Primary cleaned observations</td><td>157,191</td></tr>
+<tr><td>Positive-daily-position variant</td><td>157,191</td></tr>
+<tr><td>Labels changed between variants</td><td>5,867 (3.73%)</td></tr>
+<tr><td>No-improvement share, primary labels</td><td>64.95%</td></tr>
+<tr><td>No-improvement share, sensitivity labels</td><td>64.52%</td></tr>
+</table>
+<div class="callout warning">
+<strong>Interpretation:</strong> The label definition is somewhat sensitive to
+daily zero-position handling. Because the meaning of those zero values is
+uncertain, the primary analysis preserves the warehouse values and reports
+the positive-only calculation as a sensitivity check.
+</div>
+<p class="small">
+Only aggregated, anonymized performance data is described here. Client names,
+domains, page URLs, private queries, credentials, and raw client-level exports
+are not published in this paper.
+</p>
+</section>
+
+<section id="methodology">
+<h2>3. Methodology</h2>
+
+<h3>Target definition</h3>
+<p>
+The binary target <code>improved</code> equals 1 when a client-content pair's
+April average position is lower than its March average position, and 0
+otherwise. A lower average position value represents a better observed
+search position in this dataset.
+</p>
+<p>
+This target describes an observed month-to-month change. It does not identify
+whether a content refresh occurred or establish why a position changed.
+</p>
+
+<h3>Features</h3>
+<p>The Logistic Regression model uses three March-derived features:</p>
+<ul>
+    <li><code>impressions</code> — average daily impressions aggregated over March.</li>
+    <li><code>clicks</code> — total clicks aggregated over March.</li>
+    <li><code>avg_position</code> — average position aggregated over March.</li>
+</ul>
+<p>
+The features were standardized with <code>StandardScaler</code> and passed
+to <code>LogisticRegression</code> with <code>max_iter=1000</code> and
+<code>random_state=42</code>.
+</p>
+
+<h3>Rule-based baseline</h3>
+<p>
+The transparent baseline flags an observation as positive if either
+March average impressions are at least 100 or March average position is
+at least 20:
+</p>
+<div class="callout">
+<strong>Baseline rule:</strong>
+<code>impressions &gt;= 100 OR avg_position &gt;= 20</code>
+</div>
+<p>
+This baseline provides an interpretable comparison using the same features
+and the same test observations. Its thresholds are heuristic rather than
+optimized through a separate validation procedure.
+</p>
+
+<h3>Validation design</h3>
+<p>
+A single <code>GroupShuffleSplit</code> split was used with
+<code>test_size=0.20</code> and <code>random_state=42</code>, grouping
+observations by client identifier. This keeps each client entirely in
+either training or testing, reducing the risk that client-specific patterns
+appear in both sets.
+</p>
+<div class="cards">
+    <div class="card"><strong>136,171</strong><span>Training observations</span></div>
+    <div class="card"><strong>21,020</strong><span>Testing observations</span></div>
+    <div class="card"><strong>36</strong><span>Training clients</span></div>
+    <div class="card"><strong>10</strong><span>Testing clients</span></div>
+</div>
+<p>
+There was no client overlap between training and testing. The target,
+April outcome, client identifier, and content identifier were excluded
+from predictive features. No missing feature values remained in the
+cleaned dataset.
+</p>
+</section>
+
+<section id="results">
+<h2>4. Results</h2>
+<p>
+Both approaches were evaluated on the same held-out test set of 21,020
+observations, containing 10 clients not represented in training.
+The test-set class distribution was imbalanced: 80.23% of observations
+did not show an improved average position, while 19.77% did.
+</p>
+
+<div class="cards">
+    <div class="card"><strong>80.23%</strong><span>Test majority-class share</span></div>
+    <div class="card"><strong>19.77%</strong><span>Test improvement share</span></div>
+    <div class="card"><strong>78.28%</strong><span>Logistic Regression accuracy</span></div>
+    <div class="card"><strong>42.22%</strong><span>Logistic Regression precision</span></div>
+</div>
+
+<h3>Model vs baseline</h3>
+<table>
+<thead>
+<tr>
+    <th>Metric</th>
+    <th>Logistic Regression</th>
+    <th>Rule-based baseline</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Accuracy</td><td>0.7828</td><td>0.6558</td></tr>
+<tr><td>Precision</td><td>0.4222</td><td>0.2852</td></tr>
+<tr><td>Recall</td><td>0.2678</td><td>0.4921</td></tr>
+<tr><td>F1-score</td><td>0.3277</td><td>0.3611</td></tr>
+</tbody>
+</table>
+
+<figure>
+    <img src="assets/model_comparison.png"
+         alt="Bar chart comparing Logistic Regression and the rule-based baseline across accuracy, precision, recall and F1-score.">
+    <figcaption>
+        Figure 1. Test-set performance comparison. Higher values indicate
+        better scores for each displayed metric.
+    </figcaption>
+</figure>
+
+<p>
+Logistic Regression achieved higher accuracy and precision than the
+rule-based baseline. However, its accuracy of 0.7828 was below the
+0.8023 accuracy obtained by always predicting the majority class in
+this test set. The model therefore did not outperform the majority-class
+benchmark on accuracy.
+</p>
+<p>
+The rule-based baseline achieved higher recall and F1-score. It identified
+a larger share of the observed improvement cases, although its precision
+was lower. These results show a trade-off between the approaches rather
+than a universal winner.
+</p>
+<div class="callout">
+<strong>Main finding:</strong> Logistic Regression was more selective among
+its positive predictions, while the simple rule-based baseline captured
+more of the observed improvement cases. Neither approach dominates across
+all evaluation metrics.
+</div>
+</section>
+
+<section id="limitations">
+<h2>5. Limitations &amp; Honest Framing</h2>
+<ol>
+    <li>
+        <strong>One month-to-month transition:</strong> The analysis covers
+        March to April 2026 only. It cannot establish whether the observed
+        patterns persist across seasons or other reporting periods.
+    </li>
+    <li>
+        <strong>No causal evidence:</strong> The data does not record
+        controlled content refresh interventions. Observed position changes
+        cannot be attributed to content updates or to this model.
+    </li>
+    <li>
+        <strong>Limited feature set:</strong> The model uses impressions,
+        clicks, and average position. It does not include content quality,
+        search intent, competition, technical SEO, or business value.
+    </li>
+    <li>
+        <strong>Imperfect target:</strong> Average-position changes can
+        fluctuate and do not necessarily translate into more traffic,
+        conversions, or business outcomes.
+    </li>
+    <li>
+        <strong>Single grouped split:</strong> Client grouping reduces
+        client overlap, but one split is not enough to demonstrate
+        generalization across many future client populations.
+    </li>
+    <li>
+        <strong>Class imbalance:</strong> The test set contains 80.23%
+        non-improvement observations. Accuracy alone is therefore
+        insufficient to assess useful identification of improvement cases.
+    </li>
+    <li>
+        <strong>Zero-value uncertainty:</strong> Sensitivity analysis
+        showed that 3.73% of labels changed under the positive-daily-position
+        variant. The semantics of daily zero positions remain unresolved.
+    </li>
+</ol>
+<p>
+The results should be interpreted as observed, directional evidence from
+one dataset and period. The model is a decision-support experiment, not
+an automated publishing system, a guarantee of future rankings, or a
+prediction of Google's ranking algorithm.
+</p>
+</section>
+
+<section id="recommendations">
+<h2>6. Ranked Recommendations</h2>
+<p>
+The analysis suggests a cautious workflow in which simple rules and model
+scores help organize editorial review, while a human makes the final decision.
+</p>
+
+<h3>Priority 1 — Review high-impression pages with weaker positions</h3>
+<p>
+Start by manually inspecting pages that meet the baseline heuristic:
+March average impressions of at least 100 or March average position
+of at least 20. These thresholds identify candidates for investigation,
+not pages that are guaranteed to improve after a refresh.
+</p>
+
+<h3>Priority 2 — Use Logistic Regression as a complementary signal</h3>
+<p>
+The model achieved 0.4222 precision, compared with 0.2852 for the
+rule-based baseline. Its positive predictions may therefore provide
+a more selective additional review signal in this particular test set.
+However, its recall was lower, so it should not be used alone.
+</p>
+
+<h3>Priority 3 — Preserve the baseline for broader candidate discovery</h3>
+<p>
+The rule-based baseline achieved 0.4921 recall and a 0.3611 F1-score,
+both higher than Logistic Regression. It may help surface a broader
+set of candidates for manual review.
+</p>
+
+<h3>Priority 4 — Investigate performance changes in context</h3>
+<p>
+Review changes in impressions, clicks, and average position together.
+A single metric should not determine whether a page needs an update.
+</p>
+
+<h3>Priority 5 — Require editorial and technical validation</h3>
+<p>
+Before making changes, reviewers should consider search intent, content
+quality, competition, technical SEO, and business relevance. Any subsequent
+refresh should be monitored over an appropriate period.
+</p>
+
+<div class="callout">
+<strong>Suggested workflow:</strong> Generate candidate pages → compare
+rule-based and model signals → inspect pages manually → select justified
+changes → monitor subsequent performance.
+<br><br>
+This workflow is a recommendation for human review, not an automated
+decision or a claim that refreshing a flagged page will improve rankings.
+</div>
+</section>
+
+<section id="reproducibility">
+<h2>7. Reproducibility</h2>
+<p>
+The analysis notebook and supporting internship work are available in
+the public project repository. The capstone notebook documents data
+preparation, feature construction, validation, model comparison,
+sensitivity analysis, and recommendations.
+</p>
+<ul>
+    <li>
+        <a href="https://github.com/MahammadMaga/FlyRank-ML"
+           target="_blank" rel="noopener">Project repository — FlyRank-ML</a>
+    </li>
+    <li>
+        <a href="https://github.com/MahammadMaga/FlyRank-ML/blob/main/work/notebooks/capstone.ipynb"
+           target="_blank" rel="noopener">Capstone notebook</a>
+    </li>
+    <li>
+        <a href="https://github.com/MahammadMaga/FlyRank-ML/tree/main/work/notebooks"
+           target="_blank" rel="noopener">All assignment notebooks</a>
+    </li>
+    <li>
+        <a href="https://huggingface.co/datasets/FlyRank/internship-warehouse"
+           target="_blank" rel="noopener">FlyRank internship warehouse</a>
+    </li>
+</ul>
+
+<h3>Reproduction outline</h3>
+<ol>
+    <li>Clone the repository and install the dependencies listed in <code>requirements.txt</code>.</li>
+    <li>Open <code>work/notebooks/capstone.ipynb</code> in Google Colab or Jupyter.</li>
+    <li>Configure access to the gated Hugging Face dataset using a private token stored securely in the notebook environment.</li>
+    <li>Run the notebook from top to bottom to reproduce the aggregation, cleaning, model, baseline, and evaluation.</li>
+</ol>
+<p>
+The model split uses <code>random_state=42</code>, with
+<code>GroupShuffleSplit</code> and a 20% test size grouped by client.
+The Logistic Regression estimator also uses <code>random_state=42</code>
+and <code>max_iter=1000</code>.
+</p>
+<p class="small">
+The warehouse is gated and requires authorized access. No access token,
+credential, or raw warehouse export is included in this public repository
+or paper.
+</p>
+</section>
+
+<section id="acknowledgments">
+<h2>8. Acknowledgments &amp; Data Credit</h2>
+<p>
+This project was completed as part of the FlyRank ML Internship.
+The analysis uses anonymized performance data provided through the
+internship warehouse.
+</p>
+<p>
+<strong>Built on the
+<a href="https://flyrank.ai" target="_blank" rel="noopener">FlyRank ML Internship dataset</a>.</strong>
+</p>
+</section>
+
+</main>
+
+<footer>
+<div class="container">
+    <p><strong>FlyRank ML Capstone · Refresh / Content Opportunity Scoring</strong></p>
+    <p>Research and analysis based on March–April 2026 observations.</p>
+    <p>Results are directional and intended for human-reviewed decision support.</p>
+</div>
+</footer>
+
+</body>
+</html>
